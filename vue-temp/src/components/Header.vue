@@ -1,5 +1,10 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, watch, onMounted, onUnmounted } from 'vue'
+
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+const isAuthenticated = ref(false)
 
 const isMenuOpen = ref(false)
 
@@ -10,6 +15,43 @@ function toggleMenu() {
 function closeMenu() {
     isMenuOpen.value = false
 }
+
+async function checkAuth() {
+    try {
+        const response = await fetch('http://localhost:3000/auth/check', {
+            credentials: 'include'
+        })
+
+        isAuthenticated.value = response.ok
+
+    } catch (error) {
+        isAuthenticated.value = false
+    }
+}
+
+async function logout() {
+    try {
+        const response = await fetch('http://localhost:3000/logout', {
+            method: 'POST',
+            credentials: 'include'
+        })
+
+        if (response.ok) {
+            router.push('/login')
+        } else {
+            alert('Logout failed')
+        }
+
+    } catch (error) {
+        alert('Connection to server failed')
+    }
+}
+
+watch(
+    () => router.currentRoute.value.fullPath,
+    checkAuth,
+    { immediate: true }
+)
 
 onMounted(() => {
     document.addEventListener('click', closeMenu)
@@ -24,10 +66,18 @@ onUnmounted(() => {
     <header class="site-header">
         <nav>
             <div class="nav-links">
-                <RouterLink to="/">Home</RouterLink>
-                <span class="divider">|</span>
-                <RouterLink to="/signup">Signup</RouterLink>
-            </div>
+    <template v-if="isAuthenticated">
+        <RouterLink to="/">Home</RouterLink>
+        <span class="divider">|</span>
+        <a href="#" @click.prevent="logout">Logout</a>
+    </template>
+
+    <template v-else>
+        <RouterLink to="/signup">Signup</RouterLink>
+        <span class="divider">|</span>
+        <RouterLink to="/login">Login</RouterLink>
+    </template>
+</div>
 
             <!--
             <div class="profile-container" @click.stop>

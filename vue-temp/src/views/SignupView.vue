@@ -20,7 +20,7 @@
                 </div>
 
                 <div v-if="errors.length > 0" class="error-container">
-                  <p class="error-title">The password is not valid: </p>
+                  <p class="error-title">Registration failed:</p>
                   <ul>
                     <li v-for="error in errors">
                       {{ error }}
@@ -46,7 +46,7 @@ export default {
         }
     },
     methods: {
-        handleSubmit() {
+        async handleSubmit() {
             this.errors = [];
 
             if(this.password.length < 8 || this.password.length >= 15) {
@@ -58,7 +58,7 @@ export default {
             }
 
             const lowercase = this.password.match(/[a-z]/g);
-            if(!lowercase && lowercase.length < 2) {
+            if (!lowercase || lowercase.length < 2) {
                 this.errors.push('The password should include at least two lowercase alphabet characters.')
             }
 
@@ -73,10 +73,39 @@ export default {
             if(!/_/.test(this.password)) {
                 this.errors.push('The password should include the character “_”')
             }
-        }
+            if (this.errors.length > 0) {
+              return
+            }
+
+            try {
+              const response = await fetch('http://localhost:3000/signup', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              credentials: 'include',
+              body: JSON.stringify({
+              email: this.email,
+              password: this.password
+            })
+          })
+
+          const data = await response.json()
+
+          if (!response.ok) {
+          this.errors.push(data.message)
+          return
+      }
+
+      this.$router.push('/login')
+
+      } catch (error) {
+      this.errors.push('Connection to server failed')
+      }
+          }
+      }
     }
-}
-</script>
+  </script>
 
 
 //===========

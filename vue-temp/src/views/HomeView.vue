@@ -1,14 +1,3 @@
-<script setup>
-import { useStore } from 'vuex'
-import Post from '../components/Post.vue'
-
-const store = useStore()
-
-function resetAllLikes() {
-    store.commit('resetLikes')
-}
-</script>
-
 <template>
   <main class="container">
     <section class="content">
@@ -17,7 +6,7 @@ function resetAllLikes() {
       <section class="posts">
       
       <Post
-        v-for="post in store.state.posts"
+        v-for="post in this.posts"
         :key="post.id"
         :postId="post.id"
       />
@@ -32,6 +21,45 @@ function resetAllLikes() {
 
   </main>
 </template>
+
+<script>
+import auth from "../auth";
+
+export default {
+  name: "HomeView",
+  components: {
+  },
+  data: function() {
+    return {
+      posts: [],
+      authResult: auth.authenticated
+    }
+  },
+  methods: {
+    Logout() {
+      fetch("http://localhost:3000/auth/logout", {
+        credentials: 'include', // Include cookies
+      })
+      .then((response) => response.json())
+      .then((data) => {
+        console.log(data);
+        this.$router.push("/login");
+      })
+      .catch((e) => {
+        console.log(e);
+      });
+    }
+  },
+  async mounted() {
+    const postsData = await fetch("http://localhost:3000/posts");
+    const data = await postsData.json();
+
+    this.posts = data;
+    console.log(this.posts)
+  }
+}
+
+</script>
 
 <style scoped>
 .container {

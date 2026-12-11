@@ -1,15 +1,27 @@
+
 <template>
-  <div class="about">
-    <h1>This is an about page</h1>
+  <div class="contact">
+    <h1>Contact Us</h1>
+    <p>Have questions? Get in touch with us!</p>
+
+    <p>
+      Email:
+      <a href="mailto:wadgroupBE@gmail.com">
+        wadgroupBE@gmail.com
+      </a>
+    </p>
   </div>
 </template>
 
-<style>
-@media (min-width: 1024px) {
-  .about {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-  }
+<script>
+export default {
+  name: 'Contacts'
+}
+</script>
+
+<style scoped>
+.contact {
+  text-align: center;
+  padding: 50px;
 }
 </style>

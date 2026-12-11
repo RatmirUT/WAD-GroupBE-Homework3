@@ -114,11 +114,17 @@ export default {
 <style scoped>
 
 .signup-page {
-  min-height: 90vh; /* For the footer to be at least at the bottom of the page */
+  min-height: 80vh;
   display: flex;
   justify-content: center;
   align-items: center;
   padding: 30px;
+}
+
+form {
+  width: 100%;
+  display: flex;
+  justify-content: center;
 }
 
 .login-fields {

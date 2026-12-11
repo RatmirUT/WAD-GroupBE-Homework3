@@ -198,4 +198,9 @@ app.get('/posts', async(req, res) => {
     res.json(posts.rows);
 })
 
+app.delete('/posts', async (req, res) => {
+    deleted = await pool.query(`DELETE FROM posts RETURNING*`)
+
+    res.json(deleted.rows);
+})
 startServer()

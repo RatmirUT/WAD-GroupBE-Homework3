@@ -56,7 +56,7 @@ const createPostsTableQuery = `
         CREATE TABLE IF NOT EXISTS posts (
             id SERIAL PRIMARY KEY,
             author VARCHAR(50) NOT NULL,
-            date DATE NOT NULL,
+            date VARCHAR(30) NOT NULL,
             text TEXT NOT NULL,
             image VARCHAR(50),
             likes INT NOT NULL

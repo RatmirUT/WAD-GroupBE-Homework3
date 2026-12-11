@@ -1,5 +1,11 @@
 <template>
   <main class="container">
+    <section class="buttons">
+      <button class="logout-button" @click="Logout">
+            Logout
+      </button>
+    </section>
+
     <section class="content">
       <aside class="sidebar"></aside>
 
@@ -7,8 +13,7 @@
       
       <Post
         v-for="post in this.posts"
-        :key="post.id"
-        :postId="post.id"
+        :post=post
       />
 
       </section>
@@ -16,28 +21,36 @@
       <aside class="sidebar"></aside>
 
     </section>
+    <section class="buttons">
+      <button class="add-post-button" @click="toAddPost">
+            Add post
+      </button>
 
-    <button @click="resetAllLikes" class="like-reset">Reset likes</button>
+      <button class="delete-all-button" @click="deleteAllPosts">
+            Delete all
+      </button>
+    </section>
 
   </main>
 </template>
 
 <script>
-import auth from "../auth";
+import Post from "../components/Post.vue"
 
 export default {
   name: "HomeView",
   components: {
+    Post
   },
   data: function() {
     return {
       posts: [],
-      authResult: auth.authenticated
     }
   },
   methods: {
     Logout() {
-      fetch("http://localhost:3000/auth/logout", {
+      fetch("http://localhost:3000/logout", {
+        method: 'POST',
         credentials: 'include', // Include cookies
       })
       .then((response) => response.json())
@@ -48,7 +61,27 @@ export default {
       .catch((e) => {
         console.log(e);
       });
-    }
+    },
+
+    toAddPost() {
+      this.$router.push("/addPost")
+    },
+
+    deleteAllPosts() {
+        fetch("http://localhost:3000/posts", {
+          method: "DELETE"
+        })
+        .then((response) => response.json())
+        .then((data) => {
+          console.log("Successfully deleted all posts")
+          console.log(data);
+
+          this.posts = [] // Since all posts are deleted we remove all posts from this.posts
+        })
+        .catch((e) => {
+          console.log(e);
+        });
+      }
   },
   async mounted() {
     const postsData = await fetch("http://localhost:3000/posts");
@@ -88,12 +121,24 @@ export default {
     gap: 10px;
 }
 
-.like-reset {
-  width: fit-content;
-  padding: 5px;
-  border-radius: 10px;
-  border-style: none;
+.buttons {
+  width: 55%;
+  display: flex;
+  justify-content: space-around;
+  gap: 40px;
+}
+
+.buttons > button {
+  width: 90%;
+  max-width: 100px;
+  padding: 6px;
   background-color: rgb(70, 122, 218);
+  color: white;
+  border: none;
+  border-radius: 20px;
+  font-size: 16px;
+  cursor: pointer;
+  margin-top: 10px;
 }
 </style>
 

@@ -1,4 +1,4 @@
-import { createStore } from 'vuex'
+/*import { createStore } from 'vuex'
 import postsData from '../posts.json'
 
 const store = createStore({
@@ -22,4 +22,4 @@ const store = createStore({
     }
 })
 
-export default store
+export default store*/

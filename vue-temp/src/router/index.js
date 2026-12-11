@@ -2,6 +2,9 @@ import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import SignupView from '../views/SignupView.vue'
 import LoginView from '../views/LoginView.vue'
+import aPost from '../views/aPost.vue'
+import Contacts from '../views/Contacts.vue'
+import addPost from '../views/addPost.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -22,6 +25,21 @@ const router = createRouter({
       name: 'login',
       component: LoginView
     },
+    {
+      path: '/aPost',
+      name: 'aPost',
+      component: aPost
+    },
+    {
+      path: '/addPost',
+      name: 'addPost',
+      component: addPost
+    },
+    {
+      path: '/contacts',
+      name: 'contacts',
+      component: Contacts
+    }
   ],
 })
 

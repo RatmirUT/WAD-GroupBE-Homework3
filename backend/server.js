@@ -1,7 +1,7 @@
 const cors = require('cors')
 const express = require('express')
 
-const { pool, createUsersTable } = require('./database')
+const pool = require('./database')
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const cookieParser = require('cookie-parser')
@@ -21,8 +21,6 @@ app.get('/', (req, res) => {
 
 async function startServer() {
     try {
-        await createUsersTable()
-        console.log('Users table is ready')
 
         app.listen(PORT, () => {
             console.log(`Server is running on port ${PORT}`)
@@ -63,58 +61,60 @@ app.post('/signup', async (req, res) => {
     }
 
     if (typeof email !== 'string' || typeof password !== 'string') {
-    return res.status(400).json({
-        message: 'Invalid input'
-    })
-}
-
-if (!email.includes('@') || email.length > 255) {
-    return res.status(400).json({
-        message: 'Invalid email address'
-    })
-}
-
-if (
-    password.length < 8 ||
-    password.length >= 15 ||
-    !/^[A-Z]/.test(password) ||
-    (password.match(/[a-z]/g) || []).length < 2 ||
-    !/[0-9]/.test(password) ||
-    !/_/.test(password)
-) {
-    return res.status(400).json({
-        message: 'Password does not meet the requirements'
-    })
-}
-    try {
-    const hashedPassword = await bcrypt.hash(password, 12)
-
-    await pool.query(
-        'INSERT INTO users (email, password) VALUES ($1, $2)',
-        [email, hashedPassword]
-    )
-
-    res.status(201).json({
-        message: 'User registered successfully'
-    })
-
-} catch (error) {
-    if (error.code === '23505') {
-        return res.status(409).json({
-            message: 'Email already exists'
+        return res.status(400).json({
+            message: 'Invalid input'
         })
     }
 
-    console.error(error)
+    if (!email.includes('@') || email.length > 255) {
+        return res.status(400).json({
+            message: 'Invalid email address'
+        })
+    }
 
-    res.status(500).json({
-        message: 'Server error'
-    })
-}
+    if (
+        password.length < 8 ||
+        password.length >= 15 ||
+        !/^[A-Z]/.test(password) ||
+        (password.match(/[a-z]/g) || []).length < 2 ||
+        !/[0-9]/.test(password) ||
+        !/_/.test(password)
+    ) {
+        return res.status(400).json({
+            message: 'Password does not meet the requirements'
+        })
+    }
+    
+    try {
+        const hashedPassword = await bcrypt.hash(password, 12)
+
+        await pool.query(
+            'INSERT INTO users (email, password) VALUES ($1, $2)',
+            [email, hashedPassword]
+        )
+
+        res.status(201).json({
+            message: 'User registered successfully'
+        })
+
+    } catch (error) {
+        if (error.code === '23505') {
+            return res.status(409).json({
+                message: 'Email already exists'
+            })
+        }
+
+        console.error(error)
+
+        res.status(500).json({
+            message: 'Server error'
+        })
+    }
 })
 
 app.post('/login', async (req, res) => {
     const { email, password } = req.body || {}
+    console.log("Login request with email: " + email)
 
     if (typeof email !== 'string' || typeof password !== 'string'
         || !email || !password) {
@@ -124,58 +124,62 @@ app.post('/login', async (req, res) => {
     }
 
     try {
-    const result = await pool.query(
-        'SELECT * FROM users WHERE email = $1',
-        [email]
-    )
+        const result = await pool.query(
+            'SELECT * FROM users WHERE email = $1',
+            [email]
+        )
 
-    if (result.rows.length === 0) {
-        return res.status(401).json({
-            message: 'Invalid email or password'
+        if (result.rows.length === 0) {
+            return res.status(401).json({
+                message: 'Invalid email or password'
+            })
+        }
+
+        const user = result.rows[0]
+
+        const validPassword = await bcrypt.compare(password, user.password)
+
+        if (!validPassword) {
+            return res.status(401).json({
+                message: 'Invalid email or password'
+            })
+        } else {
+            console.log("Login password valid")
+        }
+
+        const token = jwt.sign(
+            { userId: user.id },
+            process.env.JWT_SECRET,
+            { expiresIn: '1h' }
+        )
+
+        res.cookie('token', token, {
+            httpOnly: true,
+            secure: false,
+            sameSite: 'lax',
+            maxAge: 60 * 60 * 1000
+        })
+
+        res.json({
+            message: 'Login successful'
+        })
+
+    } catch (error) {
+        console.error(error)
+
+        res.status(500).json({
+            message: 'Server error'
         })
     }
-
-    const user = result.rows[0]
-
-    const validPassword = await bcrypt.compare(password, user.password)
-
-    if (!validPassword) {
-        return res.status(401).json({
-            message: 'Invalid email or password'
-        })
-    }
-
-    const token = jwt.sign(
-    { userId: user.id },
-    process.env.JWT_SECRET,
-    { expiresIn: '1h' }
-)
-
-res.cookie('token', token, {
-    httpOnly: true,
-    secure: false,
-    sameSite: 'lax',
-    maxAge: 60 * 60 * 1000
 })
 
-res.json({
-    message: 'Login successful'
-})
-
-} catch (error) {
-    console.error(error)
-
-    res.status(500).json({
-        message: 'Server error'
-    })
-}
-})
 app.get('/auth/check', authenticateToken, (req, res) => {
     res.json({
         message: 'Authenticated',
         userId: req.user.userId
     })
 })
+
 app.post('/logout', (req, res) => {
     res.clearCookie('token', {
         httpOnly: true,
@@ -188,4 +192,15 @@ app.post('/logout', (req, res) => {
     })
 })
 
+app.get('/posts', async(req, res) => {
+    posts = await pool.query(`SELECT * FROM posts`);
+    console.log(posts)
+    res.json(posts.rows);
+})
+
+app.delete('/posts', async (req, res) => {
+    deleted = await pool.query(`DELETE FROM posts RETURNING*`)
+
+    res.json(deleted.rows);
+})
 startServer()

@@ -66,31 +66,18 @@ onUnmounted(() => {
     <header class="site-header">
         <nav>
             <div class="nav-links">
-    <template v-if="isAuthenticated">
-        <RouterLink to="/">Home</RouterLink>
-        <span class="divider">|</span>
-        <a href="#" @click.prevent="logout">Logout</a>
-    </template>
+                <template v-if="isAuthenticated">
+                    <RouterLink to="/">Home</RouterLink>
+                    <span class="divider">|</span>
+                    <RouterLink to="/contacts">Contacts</RouterLink>
+                </template>
 
-    <template v-else>
-        <RouterLink to="/signup">Signup</RouterLink>
-        <span class="divider">|</span>
-        <RouterLink to="/login">Login</RouterLink>
-    </template>
-</div>
-
-            <!--
-            <div class="profile-container" @click.stop>
-                <img src="/images/profile.jpg" alt="Profile" class="profile-pic" @click="toggleMenu">
-
-                <div v-if="isMenuOpen" class="dropdown-menu">
-                    <p class="user-name">John Doe</p>
-                    <p class="user-email">john.doe@ut.ee</p>
-                <a href="#" class="logout-link">logout</a>
-                </div>
+                <template v-else>
+                    <RouterLink to="/signup">Signup</RouterLink>
+                    <span class="divider">|</span>
+                    <RouterLink to="/login">Login</RouterLink>
+                </template>
             </div>
-            -->
-
         </nav>
     </header>
 </template>
@@ -119,20 +106,6 @@ nav a {
 nav a:hover {
     background-color: lightgray;
 }
-
-/*
-.profile-pic {
-    width: 40px;
-    height: 40px;
-    cursor: pointer;
-    border-radius: 50%;
-}
-
-.profile-container {
-    position: relative;
-    display: inline-block;
-}
-*/
 
 .divider {
     margin: 0 5px;

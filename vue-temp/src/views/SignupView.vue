@@ -90,6 +90,8 @@ export default {
             })
           })
 
+          console.log(response)
+
           const data = await response.json()
 
           if (!response.ok) {
@@ -100,7 +102,7 @@ export default {
       this.$router.push('/login')
 
       } catch (error) {
-      this.errors.push('Connection to server failed')
+      this.errors.push(error.message)
       }
           }
       }

@@ -1,8 +1,9 @@
+
 <template>
   <main class="container">
     <section class="buttons">
       <button class="logout-button" @click="Logout">
-            Logout
+        Logout
       </button>
     </section>
 
@@ -10,27 +11,25 @@
       <aside class="sidebar"></aside>
 
       <section class="posts">
-      
-      <Post
-        v-for="post in this.posts"
-        :post=post
-      />
-
+        <Post
+          v-for="post in this.posts"
+          :key="post.id"
+          :post="post"
+        />
       </section>
 
       <aside class="sidebar"></aside>
-
     </section>
+
     <section class="buttons">
       <button class="add-post-button" @click="toAddPost">
-            Add post
+        Add post
       </button>
 
       <button class="delete-all-button" @click="deleteAllPosts">
-            Delete all
+        Delete all
       </button>
     </section>
-
   </main>
 </template>
 
@@ -51,47 +50,81 @@ export default {
     Logout() {
       fetch("http://localhost:3000/logout", {
         method: 'POST',
-        credentials: 'include', // Include cookies
+        credentials: 'include'
       })
-      .then((response) => response.json())
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Logout failed")
+        }
+        return response.json()
+      })
       .then((data) => {
-        console.log(data);
-        this.$router.push("/login");
+        console.log(data)
+        this.$router.push("/login")
       })
       .catch((e) => {
-        console.log(e);
-      });
+        console.log(e)
+      })
     },
 
     toAddPost() {
       this.$router.push("/addPost")
     },
 
-    deleteAllPosts() {
-        fetch("http://localhost:3000/posts", {
-          method: "DELETE"
+    async deleteAllPosts() {
+      try {
+        const response = await fetch("http://localhost:3000/posts", {
+          method: "DELETE",
+          credentials: 'include'
         })
-        .then((response) => response.json())
-        .then((data) => {
-          console.log("Successfully deleted all posts")
-          console.log(data);
 
-          this.posts = [] // Since all posts are deleted we remove all posts from this.posts
-        })
-        .catch((e) => {
-          console.log(e);
-        });
+        if (response.status === 401) {
+          this.$router.push("/login")
+          return
+        }
+
+        if (!response.ok) {
+          throw new Error("Failed to delete posts")
+        }
+
+        const data = await response.json()
+
+        console.log("Successfully deleted all posts")
+        console.log(data)
+
+        this.posts = []
+
+      } catch (e) {
+        console.log(e)
       }
+    }
   },
-  async mounted() {
-    const postsData = await fetch("http://localhost:3000/posts");
-    const data = await postsData.json();
 
-    this.posts = data;
-    console.log(this.posts)
+  async mounted() {
+    try {
+      const postsData = await fetch("http://localhost:3000/posts", {
+        credentials: 'include'
+      })
+
+      if (postsData.status === 401) {
+        this.$router.push("/login")
+        return
+      }
+
+      if (!postsData.ok) {
+        throw new Error("Failed to load posts")
+      }
+
+      const data = await postsData.json()
+
+      this.posts = data
+      console.log(this.posts)
+
+    } catch (e) {
+      console.log(e)
+    }
   }
 }
-
 </script>
 
 <style scoped>
@@ -141,5 +174,3 @@ export default {
   margin-top: 10px;
 }
 </style>
-
-

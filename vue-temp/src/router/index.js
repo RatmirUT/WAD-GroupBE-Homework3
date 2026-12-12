@@ -26,14 +26,16 @@ const router = createRouter({
       component: LoginView
     },
     {
-      path: '/aPost',
+      path: '/aPost/:id',
       name: 'aPost',
-      component: aPost
+      component: aPost,
+      meta: { requiresAuth: true }
     },
     {
       path: '/addPost',
       name: 'addPost',
-      component: addPost
+      component: addPost,
+      meta: { requiresAuth: true }
     },
     {
       path: '/contacts',
